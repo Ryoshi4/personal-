@@ -127,7 +127,7 @@ const STORIES = [
   {file:"song2.mp3", start:"0:00", end:"1:03", title:"The first one you sent", message:"This was the first song you ever recommended to me, back in January 2026.", song:"", bg:"#22040d", accent:"#ff8fab"},
   {file:"song3.mp3", start:"0:13", end:"1:16", title:"End of February", message:"You shared this one with me around the end of February.", song:"", bg:"#22040d", accent:"#e8294f"},
   {file:"song4.mp3", start:"0:43", end:"1:36", title:"So soothing", message:"You recommended this one to me, and it is so soothing. So I'm letting it stay a little longer. Just close your eyes, listen, and know that I'm thinking of you.", song:"", bg:"#22040d", accent:"#ffc1d5"},
-  {file:"song5.mp3", start:"1:05", end:"2:40", title:"My lifeline", message:"One of my favourite things is sitting in the garden, watching the Ganga. You recommended this song to me around that time. So whenever I miss Varanasi, I listen to it and think of you. Maybe someday, we two will be there together.", song:"", bg:"#22040d", accent:"#ff6b81"},
+  {file:"song5.mp3", start:"1:05", end:"2:40", title:"My lifeline", message:"One of my favourite things is sitting on the ghat, watching the Ganga. You recommended this song to me around that time. So whenever I miss Varanasi, I listen to it and think of you. Maybe someday, we two will be there together.", song:"", bg:"#22040d", accent:"#ff6b81"},
   {file:"song6.mp3", start:"0:59", end:"1:47", title:"Through the hard days", message:"Remember the first gift I gave you? This is the song I used there. It's one from my side, and such a beautiful memory, so why not use it again?", song:"", bg:"#22040d", accent:"#ff4d6d"},
   {file:"song7.mp3", start:"1:34", end:"2:24", title:"Little things", message:"Now the lyrics are getting too real. From here on, they'll tell you what I feel for you, in every song that follows.", song:"", bg:"#22040d", accent:"#ff8fab"},
   {file:"song8.mp3", start:"0:24", end:"1:10", title:"My favourite you", message:"Your first obsession. You kept hearing it, singing it and dancing around to it. Whenever it plays, I think of you singing along.", song:"", bg:"#22040d", accent:"#e8294f"},
@@ -182,6 +182,16 @@ function change(n){
   load(cur, n); level(cur, 0); play(); fade(cur, 1);
   fade(old, 0, () => { players[old].pause(); if (n + 1 < STORIES.length) load(old, n + 1); });
 }
+function shortLines(text){           // short lines, so only one appears at a time
+  const lines = []; let line = "";
+  for (const word of text.split(/\s+/).filter(Boolean)) {
+    if (line && (line + " " + word).length > 22) { lines.push(line); line = ""; }
+    line += (line ? " " : "") + word;
+    if (/[.!?]$/.test(word)) { lines.push(line); line = ""; }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
 function paint(){
   const s = STORIES[i];
   $("phone").style.background = `linear-gradient(165deg, ${s.bg}, #000 75%)`;
@@ -194,15 +204,16 @@ function show(n){
   $("phone").style.setProperty("--ac", s.accent);
   $("rank").textContent = `Memory ${i + 1} of ${STORIES.length}`;
   $("rank").style.display = "block";
-  $("msg").replaceChildren(...(s.message.match(/[^.!?]+[.!?]*/g) || []).map((line, k) => {   // one line at a time
+  $("msg").replaceChildren(...shortLines(s.message).map((line, k) => {   // one line at a time
     const el = document.createElement("span");
     el.textContent = line.trim();
-    el.style.animationDelay = `${0.6 + k * 2.5}s`;
+    el.style.animationDelay = `${0.6 + k * 3.5}s`;
     return el;
   }));
   $("song").textContent = s.song ? "♪ " + s.song : "";
   $("go").style.display = "none";
   $("ctrl").style.display = "flex";
+  $("next").style.display = i === STORIES.length - 1 ? "none" : "";   // last song ends on its own
   paint();
   $("phone").className = "playing";
   document.body.classList.remove("intro", "done");
@@ -233,6 +244,8 @@ function intro(){
   $("go").style.display = "none";
   $("title").textContent = "Our Wrapped 2026";
   $("msg").textContent = "";
+  if (navigator.audioSession) navigator.audioSession.type = "playback";   // iPhone: play even on silent
+  if (navigator.wakeLock) navigator.wakeLock.request("screen").catch(() => {});   // stop the screen sleeping
   setupFader();
   timers.forEach(clearInterval);
   players.forEach(p => { p.pause(); p.n = -1; });
