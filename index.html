@@ -226,7 +226,15 @@ function intro(){
   setupFader();
   timers.forEach(clearInterval);
   players.forEach(p => { p.pause(); p.n = -1; });
-  cur = 0; load(0, 0); level(0, 1); play();     // song 1 starts on the tap
+  cur = 0; load(0, 0); level(0, 1);
+  const first = players[0]; let started = false;
+  first.muted = true;                         // the tap unlocks song 1 silently
+  first.play().then(() => { if (!started) first.pause(); }).catch(() => {});
+  setTimeout(() => {                          // headphones are on: song 1 starts
+    started = true;
+    if (first.ready) first.currentTime = secs(STORIES[0].start);
+    first.muted = false; play();
+  }, 6900);                                   // 5700 give + 1.2s headphone slide
   if (STORIES.length > 1) {                     // same tap unlocks the second player
     const next = players[1];
     load(1, 1); next.muted = true;
