@@ -85,17 +85,20 @@ h1{font-size:1.9rem}
 #splash span:nth-child(2){color:#ffe3ec}
 #phone{--ac:#ff4d6d}
 #go,#ctrl #pause{background:#ffc1d5;color:#3a0715}
+#msg{font-size:1.9rem;line-height:1.3}
+#song{position:static;margin-top:16px;font:700 1.35rem Caveat,cursive;color:var(--ac);white-space:normal}
+#rank{margin-bottom:18px}
+.final #msg{font-size:1.55rem}
 </style>
 </head>
 <body>
 <main id="phone">
   <div id="bars"></div>
-  <div id="bg"></div>
   <div id="art" aria-hidden="true"><i>♥</i><i>♥</i></div>
   <div id="splash"><span>Our</span><span>2026</span><span>Wrapped</span></div>
   <section id="story" aria-live="polite">
     <div id="rank"></div>
-    <div id="cover"><span id="song"></span></div>
+    <p id="song"></p>
     <h1 id="title">Our Wrapped 2026</h1>
     <p id="msg">Manya, someone has something for you.
 Turn your volume up.</p>
@@ -110,25 +113,27 @@ Turn your volume up.</p>
 <script>
 /* EDIT ONLY THIS PART.
    file  = mp3 kept in the same folder as this page (name must match exactly)
-   start = where the song begins, end = where the story moves on ("minutes:seconds")
-   cover = only used if the mp3 has no built-in cover photo */
+   start = where the song begins, end = where the story moves on ("minutes:seconds") */
 const STORIES = [
-  {file:"song1.mp3", cover:"cover1.jpg", start:"0:30", end:"0:50", title:"How it all began", message:"Write memory 1 here.", song:"Song 1 name", bg:"#22040d", accent:"#ff4d6d"},
-  {file:"song2.mp3", cover:"cover2.jpg", start:"0:30", end:"0:50", title:"From friends to us", message:"Write memory 2 here.", song:"Song 2 name", bg:"#22040d", accent:"#ff8fab"},
-  {file:"song3.mp3", cover:"cover3.jpg", start:"0:30", end:"0:50", title:"Our long talks", message:"Write memory 3 here.", song:"Song 3 name", bg:"#22040d", accent:"#e8294f"},
-  {file:"song4.mp3", cover:"cover4.jpg", start:"0:30", end:"0:50", title:"That one laugh", message:"Write memory 4 here.", song:"Song 4 name", bg:"#22040d", accent:"#ffc1d5"},
-  {file:"song5.mp3", cover:"cover5.jpg", start:"0:30", end:"0:50", title:"My lifeline", message:"Write memory 5 here.", song:"Song 5 name", bg:"#22040d", accent:"#ff6b81"},
-  {file:"song6.mp3", cover:"cover6.jpg", start:"0:30", end:"0:50", title:"Through the hard days", message:"Write memory 6 here.", song:"Song 6 name", bg:"#22040d", accent:"#ff4d6d"},
-  {file:"song7.mp3", cover:"cover7.jpg", start:"0:30", end:"0:50", title:"Little things", message:"Write memory 7 here.", song:"Song 7 name", bg:"#22040d", accent:"#ff8fab"},
-  {file:"song8.mp3", cover:"cover8.jpg", start:"0:30", end:"0:50", title:"My favourite you", message:"Write memory 8 here.", song:"Song 8 name", bg:"#22040d", accent:"#e8294f"},
-  {file:"song9.mp3", cover:"cover9.jpg", start:"0:30", end:"0:50", title:"Still choosing you", message:"Write memory 9 here.", song:"Song 9 name", bg:"#22040d", accent:"#ffc1d5"},
-  {file:"song10.mp3", cover:"cover10.jpg", start:"0:30", end:"0:50", title:"Here's to what's next", message:"Write memory 10 here.", song:"Song 10 name", bg:"#22040d", accent:"#ff6b81"}
+  {file:"song1.mp3", start:"0:00", end:"1:05", title:"How our journey began", message:"Since our journey started, you've been the best thing that has happened to me this year. So let's begin with a song in the name of God, Mahadev.", song:"", bg:"#22040d", accent:"#ff4d6d"},
+  {file:"song2.mp3", start:"0:00", end:"1:03", title:"The first one you sent", message:"This was the first song you ever recommended to me, back in January 2026.", song:"", bg:"#22040d", accent:"#ff8fab"},
+  {file:"song3.mp3", start:"0:13", end:"1:16", title:"End of February", message:"You shared this one with me around the end of February.", song:"", bg:"#22040d", accent:"#e8294f"},
+  {file:"song4.mp3", start:"0:43", end:"1:36", title:"So soothing", message:"This one is so soothing. So I'm letting it stay a little longer. Just close your eyes, listen, and know that I'm thinking of you.", song:"", bg:"#22040d", accent:"#ffc1d5"},
+  {file:"song5.mp3", start:"1:05", end:"2:40", title:"My lifeline", message:"Write memory 5 here.", song:"", bg:"#22040d", accent:"#ff6b81"},
+  {file:"song6.mp3", start:"0:30", end:"0:50", title:"Through the hard days", message:"Write memory 6 here.", song:"", bg:"#22040d", accent:"#ff4d6d"},
+  {file:"song7.mp3", start:"0:30", end:"0:50", title:"Little things", message:"Write memory 7 here.", song:"", bg:"#22040d", accent:"#ff8fab"},
+  {file:"song8.mp3", start:"0:30", end:"0:50", title:"My favourite you", message:"Write memory 8 here.", song:"", bg:"#22040d", accent:"#e8294f"},
+  {file:"song9.mp3", start:"0:30", end:"0:50", title:"Still choosing you", message:"Write memory 9 here.", song:"", bg:"#22040d", accent:"#ffc1d5"},
+  {file:"song10.mp3", start:"0:30", end:"0:50", title:"Here's to what's next", message:"Write memory 10 here.", song:"", bg:"#22040d", accent:"#ff6b81"}
 ];
 
 const $ = id => document.getElementById(id);
-const audio = new Audio();   // one player for all songs, so phones keep allowing sound
+// two players, so one song can fade out while the next fades in
+const FADE = 1.2;                       // seconds
+const players = [new Audio(), new Audio()], vol = [1, 1], timers = [];
+let cur = 0, ctx, gains;
 const secs = t => String(t).split(":").reduce((a,v) => a*60 + +v, 0);
-let i = -1, ready = false;
+let i = -1;
 
 $("bars").innerHTML = STORIES.map(() => "<i><b></b></i>").join("");
 const fills = document.querySelectorAll("#bars b");
@@ -137,74 +142,67 @@ function setPaused(p){
   $("pause").textContent = p ? "Play" : "Pause";
 }
 function play(){
-  audio.play().then(() => setPaused(false)).catch(e => { if (e.name !== "AbortError") setPaused(true); });
+  players[cur].play().then(() => setPaused(false)).catch(e => { if (e.name !== "AbortError") setPaused(true); });
 }
-// reads the cover picture stored inside an mp3 (works once the page is hosted)
-const art = [];
-function coverFrom(b){
-  if (String.fromCharCode(...b.slice(0,3)) !== "ID3" || b[3] < 3) return;
-  const num = (p, k) => (b[p] << 3*k) | (b[p+1] << 2*k) | (b[p+2] << k) | b[p+3];
-  const end = Math.min(b.length, 10 + num(6, 7));
-  let p = 10 + (b[5] & 64 ? (b[3] === 4 ? num(10, 7) : num(10, 8) + 4) : 0);
-  while (p + 10 < end && b[p]) {
-    const id = String.fromCharCode(...b.slice(p, p+4)), size = num(p+4, b[3] === 4 ? 7 : 8);
-    if (id === "APIC") {
-      const f = b.slice(p+10, p+10+size), enc = f[0];
-      let q = f.indexOf(0, 1);
-      const type = new TextDecoder().decode(f.slice(1, q)) || "image/jpeg";
-      q += 2;                                            // skip picture type
-      if (enc === 1 || enc === 2) { while (q < f.length && (f[q] || f[q+1])) q += 2; q += 2; }
-      else q = f.indexOf(0, q) + 1;
-      return new Blob([f.slice(q)], {type});
-    }
-    p += 10 + size;
+function setupFader(){                  // iPhones ignore .volume, so they need Web Audio
+  const test = new Audio(); test.volume = .5;
+  if (test.volume !== .5 && !ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    gains = players.map(p => { const g = ctx.createGain(); ctx.createMediaElementSource(p).connect(g); g.connect(ctx.destination); return g; });
   }
+  if (ctx) ctx.resume();
+}
+function level(k, v){ vol[k] = v; if (gains) gains[k].gain.value = v; else players[k].volume = v; }
+function fade(k, to, done){
+  clearInterval(timers[k]);
+  const from = vol[k], began = Date.now();
+  timers[k] = setInterval(() => {
+    const x = Math.min(1, (Date.now() - began) / (FADE * 1000));
+    level(k, from + (to - from) * x);
+    if (x === 1) { clearInterval(timers[k]); if (done) done(); }
+  }, 50);
+}
+function load(k, n){                    // gets song n ready at its start time
+  const p = players[k];
+  if (p.n === n) { if (p.ready) p.currentTime = secs(STORIES[n].start); return; }
+  p.n = n; p.ready = false; p.src = STORIES[n].file;
+}
+function change(n){
+  if (players[cur].n === n && !players[cur].paused) return;   // already playing
+  const old = cur; cur = 1 - cur;
+  load(cur, n); level(cur, 0); play(); fade(cur, 1);
+  fade(old, 0, () => { players[old].pause(); if (n + 1 < STORIES.length) load(old, n + 1); });
 }
 function paint(){
   const s = STORIES[i];
-  const layers = [art[i], s.cover].filter(Boolean).map(u => `url("${u}")`);
-  layers.push(`linear-gradient(160deg, ${s.accent}, ${s.bg})`);
-  $("cover").style.backgroundImage = $("bg").style.backgroundImage = layers.join(",");
+  $("phone").style.background = `linear-gradient(165deg, ${s.bg}, #000 75%)`;
 }
-STORIES.forEach(async (s, k) => {
-  try {
-    const get = async n => new Uint8Array(await (await fetch(s.file, {headers:{Range:"bytes=0-" + (n-1)}})).arrayBuffer());
-    const head = await get(10);
-    const length = 10 + ((head[6] << 21) | (head[7] << 14) | (head[8] << 7) | head[9]);
-    const pic = coverFrom(await get(length));
-    if (pic) { art[k] = URL.createObjectURL(pic); if (i === k) paint(); }
-  } catch (e) {}                                          // falls back to cover photo file
-});
 function show(n){
   if (n >= STORIES.length) return finish();
   i = Math.max(0, n);
   const s = STORIES[i];
-  ready = false;
   $("title").textContent = s.title;
   $("phone").style.setProperty("--ac", s.accent);
   $("rank").textContent = `Memory ${i + 1} of ${STORIES.length}`;
   $("rank").style.display = "block";
   $("msg").textContent = s.message;
-  $("song").textContent = "♪ " + s.song;
+  $("song").textContent = s.song ? "♪ " + s.song : "";
   $("go").style.display = "none";
   $("ctrl").style.display = "flex";
   paint();
-  $("cover").style.display = "block";
   $("phone").className = "playing";
-  audio.muted = false;
   document.body.classList.remove("intro", "done");
   document.body.classList.add("playing");
   fills.forEach((f,k) => f.style.width = k < i ? "100%" : "0");
-  audio.src = s.file;
-  play();
+  change(i);
 }
 function finish(){
-  i = -1; ready = false;          // the last song keeps playing under the message
+  i = -1;                         // the last song keeps playing under the message
   fills.forEach(f => f.style.width = "100%");
   $("phone").className = "final together";
   document.body.classList.remove("playing");
   document.body.classList.add("done");
-  $("cover").style.display = $("rank").style.display = "none";
+  $("rank").style.display = "none";
   $("title").textContent = "You're one of the best things that ever happened to me";
   $("msg").textContent = "I'm blessed that this year has been so kind to me.\nI hope our years ahead hold more happiness, more energy, more adventure, and a lot of us being us.";
   $("song").textContent = "";
@@ -221,36 +219,43 @@ function intro(){
   $("go").style.display = "none";
   $("title").textContent = "Our Wrapped 2026";
   $("msg").textContent = "";
-  audio.src = STORIES[0].file; audio.muted = true; play();   // the tap unlocks sound
+  setupFader();
+  timers.forEach(clearInterval);
+  players.forEach(p => { p.pause(); p.n = -1; });
+  cur = 0; load(0, 0); level(0, 1); play();     // song 1 starts on the tap
+  if (STORIES.length > 1) {                     // same tap unlocks the second player
+    const next = players[1];
+    load(1, 1); next.muted = true;
+    next.play().then(() => { if (cur !== 1) next.pause(); next.muted = false; }).catch(() => { next.muted = false; });
+  }
   setTimeout(() => body.classList.add("walk"), 900);
   setTimeout(() => body.classList.add("give"), 5700);
-  setTimeout(() => {                  // song starts under the Wrapped title card
+  setTimeout(() => {                  // Wrapped title card, song 1 keeps playing
     show(0);
     $("splash").classList.add("on");
     setTimeout(() => $("splash").classList.remove("on"), 3500);
   }, 8000);
 }
-audio.addEventListener("loadedmetadata", () => {
-  if (i < 0) return;
-  audio.currentTime = secs(STORIES[i].start);
-  ready = true;
-});
-audio.addEventListener("ended", () => { if (i >= 0) show(i + 1); });
-audio.addEventListener("error", () => {
-  if (i < 0) return;
-  $("msg").textContent = "Couldn't load " + STORIES[i].file + ". Check that it is in the same folder and the name matches.";
+players.forEach((p, k) => {
+  p.preload = "auto";
+  p.addEventListener("loadedmetadata", () => { p.currentTime = secs(STORIES[p.n].start); p.ready = true; });
+  p.addEventListener("ended", () => { if (k === cur && i >= 0) show(i + 1); });
+  p.addEventListener("error", () => {
+    if (k === cur) $("msg").textContent = "Couldn't load " + STORIES[p.n].file + ". Check that it is in the same folder and the name matches.";
+  });
 });
 setInterval(() => {
-  if (i < 0 || !ready) return;
+  const p = players[cur];
+  if (i < 0 || p.n !== i || !p.ready || p.paused) return;
   const a = secs(STORIES[i].start), b = secs(STORIES[i].end);
-  fills[i].style.width = Math.min(100, Math.max(0, (audio.currentTime - a) / (b - a) * 100)) + "%";
-  if (audio.currentTime >= b) show(i + 1);
+  fills[i].style.width = Math.min(100, Math.max(0, (p.currentTime - a) / (b - a) * 100)) + "%";
+  if (p.currentTime >= b - FADE) show(i + 1);     // fade begins just before the end time
 }, 100);
 
 $("go").onclick = intro;
 $("next").onclick = () => show(i + 1);
 $("prev").onclick = () => show(i - 1);
-$("pause").onclick = () => { if (audio.paused) play(); else { audio.pause(); setPaused(true); } };
+$("pause").onclick = () => { if (players[cur].paused) play(); else { players.forEach(p => p.pause()); setPaused(true); } };
 
 for (let n = 0; n < 70; n++) {
   const f = document.createElement("i"), size = 2 + Math.random() * 5, time = 6 + Math.random() * 8;
