@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Our Wrapped 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Playfair+Display:ital,wght@1,600;1,800&family=Figtree:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,#8f0f2e,#24030c 70%);color:#fff;font-family:Figtree,system-ui,sans-serif}
+#phone{position:relative;width:min(380px,84vw);height:min(780px,94vh);height:min(780px,94dvh);overflow:hidden;border:10px solid #050407;border-radius:48px;background:var(--bg,#3a0715);transition:background .8s;user-select:none;-webkit-user-select:none}
+#bg{position:absolute;inset:-40px;background:center/cover;filter:blur(28px) brightness(.45) saturate(1.4)}
+#bars{position:absolute;top:18px;left:16px;right:16px;display:flex;gap:5px;z-index:3}
+#bars i{flex:1;height:4px;border-radius:4px;background:#fff3;overflow:hidden}
+#bars b{display:block;height:100%;width:0;background:#ffc1d5}
+#story{position:absolute;inset:48px 26px 96px;display:flex;flex-direction:column;justify-content:center;text-align:left;z-index:1}
+#cover{display:none;width:min(100%,36vh,290px);aspect-ratio:1;align-self:center;border-radius:10px;background:center/cover;box-shadow:0 18px 44px #000a;margin-bottom:22px}
+h1{font-size:2rem;line-height:1.1;font-weight:900;margin-bottom:10px}
+p{font-size:1.05rem;line-height:1.5;white-space:pre-line}
+#song{margin-top:14px;color:#ffc1d5;font-weight:600;font-size:.9rem}
+button{font:inherit;font-weight:900;border:0;border-radius:40px;padding:13px 26px;background:#ffc1d5;color:#000;cursor:pointer}
+#go{margin-top:22px;align-self:flex-start}
+#ctrl{position:absolute;bottom:28px;left:0;right:0;display:none;justify-content:center;gap:12px;z-index:3}
+#ctrl button{background:#ffffff1f;color:#fff;padding:10px 18px}
+#ctrl #pause{background:#ffc1d5;color:#000;min-width:96px}
+body{overflow:hidden}
+#phone,#bezel{grid-area:1/1;transition:transform .8s,background .8s}
+#phone{z-index:1;border-color:transparent}
+#bezel{position:relative;z-index:3;width:min(380px,84vw);height:min(780px,94vh);height:min(780px,94dvh);border:10px solid #050407;border-radius:48px;box-shadow:0 0 0 1px #ffffff40;pointer-events:none}
+.kid{transition:opacity .6s;position:fixed;bottom:3%;overflow:visible;pointer-events:none;--w:min(24vw,140px);--x:max(1vw,calc(50% - 190px - var(--w) * 1.85))}
+#him{z-index:4;left:var(--x);width:var(--w)}
+#her{z-index:2;left:105%;width:calc(var(--w) * .54);transition:left 4.6s linear,opacity .6s}
+.walk #her{left:calc(var(--x) + var(--w) * .95)}
+.reset #her{transition:none}
+#set{opacity:0;transform:translate(70px,45px);transition:transform 1.2s,opacity .2s}
+.give #set{opacity:1;transform:none}
+.give #held{opacity:0}
+#notes{opacity:0;transition:opacity .5s 1s}
+.give #notes{opacity:1}
+#petal{animation:drop 1.4s ease-in infinite}
+@keyframes drop{to{transform:translate(14px,58px);opacity:0}}
+.final #story{justify-content:flex-start;padding-top:24px}
+.final h1{font-size:1.7rem}
+.final p{font-size:1rem}
+@media(prefers-reduced-motion:reduce){#petal{animation:none}}
+#snow{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#snow i{position:absolute;top:-12px;border-radius:50%;background:#fff;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(30px,105vh)}}
+@media(max-width:600px){body:not(.intro):not(.done) .kid{opacity:0}body:not(.intro):not(.done):not(.playing) #him{opacity:1}.playing #him{opacity:0}}
+@media(prefers-reduced-motion:reduce){#snow{display:none}}
+#phone{--ac:#1ed760;background:#000}
+#bg{filter:blur(30px) brightness(.3) saturate(1.5)}
+#art{position:absolute;inset:0;overflow:hidden;opacity:.6}
+.final #art{opacity:.2}
+#story h1,#story p,#song{text-shadow:0 2px 10px #000}
+#art i{position:absolute;width:250px;height:250px;background:repeating-conic-gradient(var(--ac) 0 10deg,#000 10deg 20deg);border-radius:38%;animation:spin 16s linear infinite}
+#art i:first-child{top:-130px;right:-110px}
+#art i:last-child{bottom:-140px;left:-120px;animation-direction:reverse}
+@keyframes spin{to{transform:rotate(360deg)}}
+#bars b{background:#fff}
+#rank{display:none;font-size:4.2rem;font-weight:900;line-height:.9;letter-spacing:-.05em;color:var(--ac)}
+#cover{width:min(78%,30vh,240px);transform:rotate(-4deg);box-shadow:12px 12px 0 var(--ac);margin:4px 0 24px}
+h1{font-size:2.1rem;letter-spacing:-.03em}
+#song{color:var(--ac)}
+#go,#ctrl #pause{background:#1ed760;color:#000}
+#splash{position:absolute;inset:0;z-index:4;display:grid;align-content:center;padding:28px;background:#1ed760;color:#000;font-weight:900;font-size:3.6rem;line-height:.95;letter-spacing:-.05em;opacity:0;visibility:hidden;transition:opacity .5s,visibility .5s}
+#splash.on{opacity:1;visibility:visible}
+#splash span{display:block}
+#splash span:nth-child(2){color:#fff;font-size:5.2rem}
+@media(prefers-reduced-motion:reduce){#art i{animation:none}}
+h1,#splash{font-family:'Playfair Display',Georgia,serif;font-style:italic;letter-spacing:0}
+#msg{font-family:Caveat,cursive;font-size:1.55rem;line-height:1.25;color:#ffe3ec}
+#rank{font-family:Caveat,cursive;font-size:1.7rem;letter-spacing:0;text-align:center;margin-bottom:8px}
+#cover{position:relative;width:min(74%,29vh,230px);aspect-ratio:230/262;border:solid #fffaf5;border-width:10px 10px 42px;border-radius:4px;box-shadow:0 18px 40px #000a;background-color:#5c0f2e;transform:rotate(-3deg);margin:0 0 20px}
+#song{position:absolute;left:0;right:0;bottom:-37px;margin:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 1.35rem Caveat,cursive;color:#5c0f2e;text-shadow:none!important}
+#story{text-align:center}
+#go{align-self:center}
+h1{font-size:1.9rem}
+#art i{width:auto;height:auto;background:none;border-radius:0;font-style:normal;font-size:240px;line-height:1;color:var(--ac);animation:beat 3s ease-in-out infinite}
+#art i:first-child{top:-70px;right:-60px}
+#art i:last-child{bottom:-60px;left:-70px;animation-delay:-1.5s}
+@keyframes beat{50%{transform:scale(1.12)}}
+#art{opacity:.35}
+#splash{background:linear-gradient(160deg,#ff8fab,#b0122f);color:#fff;text-align:center}
+#splash span:nth-child(2){color:#ffe3ec}
+#phone{--ac:#ff4d6d}
+#go,#ctrl #pause{background:#ffc1d5;color:#3a0715}
+</style>
+</head>
+<body>
+<main id="phone">
+  <div id="bars"></div>
+  <div id="bg"></div>
+  <div id="art" aria-hidden="true"><i>♥</i><i>♥</i></div>
+  <div id="splash"><span>Our</span><span>2026</span><span>Wrapped</span></div>
+  <section id="story" aria-live="polite">
+    <div id="rank"></div>
+    <div id="cover"><span id="song"></span></div>
+    <h1 id="title">Our Wrapped 2026</h1>
+    <p id="msg">Manya, someone has something for you.
+Turn your volume up.</p>
+        <button id="go">Play our songs</button>
+  </section>
+  <nav id="ctrl"><button id="prev">Back</button><button id="pause">Pause</button><button id="next">Next</button></nav>
+</main>
+<div id="bezel"></div>
+<svg class="kid" id="him" viewBox="10 30 140 155" aria-hidden="true"><g id="boy"><path d="M44 170q0-62 26-62t26 62z" fill="#c4153c"/><path d="M40 172h70" stroke="#26345c" stroke-width="16" stroke-linecap="round"/><circle cx="70" cy="80" r="28" fill="#f2c29b"/><g fill="#2a1a14"><circle cx="61" cy="82" r="3"/><circle cx="79" cy="82" r="3"/></g><path d="M62 93q8 7 16 0" fill="none" stroke="#2a1a14" stroke-width="2.5" stroke-linecap="round"/><g fill="#f28d8d" opacity=".6"><circle cx="53" cy="90" r="4"/><circle cx="87" cy="90" r="4"/></g><path d="M41 76q2-34 33-30 26 2 26 30-20-4-30-16-9 14-29 16z" fill="#2a1a14"/><path d="M82 125l28 14" stroke="#f2c29b" stroke-width="9" stroke-linecap="round"/><path d="M114 132v22" stroke="#3d8b4f" stroke-width="3"/><g fill="#ff8fb8"><circle cx="108" cy="132" r="6"/><circle cx="120" cy="132" r="6"/><circle cx="114" cy="126" r="6"/><circle cx="114" cy="138" r="6"/></g><circle cx="114" cy="132" r="4" fill="#ffd54a"/><circle id="petal" cx="116" cy="136" r="4" fill="#ff8fb8"/></g><path d="M18 158v22" stroke="#3d8b4f" stroke-width="3"/><g fill="#ff4d6d"><circle cx="12" cy="158" r="6"/><circle cx="24" cy="158" r="6"/><circle cx="18" cy="152" r="6"/><circle cx="18" cy="164" r="6"/></g><circle cx="18" cy="158" r="4" fill="#ffd54a"/><path d="M138 166v22" stroke="#3d8b4f" stroke-width="3"/><g fill="#ff8fb8"><circle cx="132" cy="166" r="6"/><circle cx="144" cy="166" r="6"/><circle cx="138" cy="160" r="6"/><circle cx="138" cy="172" r="6"/></g><circle cx="138" cy="166" r="4" fill="#ffd54a"/><g id="set"><path d="M40 82q0-42 30-42t30 42" fill="none" stroke="#ffc1d5" stroke-width="7"/><rect x="33" y="70" width="14" height="26" rx="7" fill="#ffc1d5"/><rect x="93" y="70" width="14" height="26" rx="7" fill="#ffc1d5"/></g><g id="notes" fill="#ffc1d5" font-size="24"><text x="112" y="56">♪</text><text x="24" y="42">♫</text></g></svg>
+<svg class="kid" id="her" viewBox="170 35 75 150" aria-hidden="true"><g id="girl"><path d="M184 182l18-76h16l18 76z" fill="#ff9ebb"/><path d="M178 80q0-38 32-38t32 38v34h-64z" fill="#4a2618"/><circle cx="210" cy="80" r="28" fill="#f2c29b"/><g fill="#2a1a14"><circle cx="201" cy="82" r="3"/><circle cx="219" cy="82" r="3"/></g><path d="M202 93q8 7 16 0" fill="none" stroke="#2a1a14" stroke-width="2.5" stroke-linecap="round"/><g fill="#f28d8d" opacity=".6"><circle cx="193" cy="90" r="4"/><circle cx="227" cy="90" r="4"/></g><path d="M182 76q6-30 34-26 20 4 22 26-28 0-40-16-4 10-16 16z" fill="#4a2618"/><path d="M200 118l-22 8" stroke="#f2c29b" stroke-width="9" stroke-linecap="round"/></g><g transform="translate(140 0)"><g><path d="M40 82q0-42 30-42t30 42" fill="none" stroke="#ffc1d5" stroke-width="7"/><rect x="33" y="70" width="14" height="26" rx="7" fill="#ffc1d5"/><rect x="93" y="70" width="14" height="26" rx="7" fill="#ffc1d5"/></g></g><g id="held" transform="translate(108 45) scale(1)"><g><path d="M40 82q0-42 30-42t30 42" fill="none" stroke="#ffc1d5" stroke-width="7"/><rect x="33" y="70" width="14" height="26" rx="7" fill="#ffc1d5"/><rect x="93" y="70" width="14" height="26" rx="7" fill="#ffc1d5"/></g></g></svg>
+<div id="snow" aria-hidden="true"></div>
+<script>
+/* EDIT ONLY THIS PART.
+   file  = mp3 kept in the same folder as this page (name must match exactly)
+   start = where the song begins, end = where the story moves on ("minutes:seconds")
+   cover = only used if the mp3 has no built-in cover photo */
+const STORIES = [
+  {file:"song1.mp3", cover:"cover1.jpg", start:"0:30", end:"0:50", title:"How it all began", message:"Write memory 1 here.", song:"Song 1 name", bg:"#22040d", accent:"#ff4d6d"},
+  {file:"song2.mp3", cover:"cover2.jpg", start:"0:30", end:"0:50", title:"From friends to us", message:"Write memory 2 here.", song:"Song 2 name", bg:"#22040d", accent:"#ff8fab"},
+  {file:"song3.mp3", cover:"cover3.jpg", start:"0:30", end:"0:50", title:"Our long talks", message:"Write memory 3 here.", song:"Song 3 name", bg:"#22040d", accent:"#e8294f"},
+  {file:"song4.mp3", cover:"cover4.jpg", start:"0:30", end:"0:50", title:"That one laugh", message:"Write memory 4 here.", song:"Song 4 name", bg:"#22040d", accent:"#ffc1d5"},
+  {file:"song5.mp3", cover:"cover5.jpg", start:"0:30", end:"0:50", title:"My lifeline", message:"Write memory 5 here.", song:"Song 5 name", bg:"#22040d", accent:"#ff6b81"},
+  {file:"song6.mp3", cover:"cover6.jpg", start:"0:30", end:"0:50", title:"Through the hard days", message:"Write memory 6 here.", song:"Song 6 name", bg:"#22040d", accent:"#ff4d6d"},
+  {file:"song7.mp3", cover:"cover7.jpg", start:"0:30", end:"0:50", title:"Little things", message:"Write memory 7 here.", song:"Song 7 name", bg:"#22040d", accent:"#ff8fab"},
+  {file:"song8.mp3", cover:"cover8.jpg", start:"0:30", end:"0:50", title:"My favourite you", message:"Write memory 8 here.", song:"Song 8 name", bg:"#22040d", accent:"#e8294f"},
+  {file:"song9.mp3", cover:"cover9.jpg", start:"0:30", end:"0:50", title:"Still choosing you", message:"Write memory 9 here.", song:"Song 9 name", bg:"#22040d", accent:"#ffc1d5"},
+  {file:"song10.mp3", cover:"cover10.jpg", start:"0:30", end:"0:50", title:"Here's to what's next", message:"Write memory 10 here.", song:"Song 10 name", bg:"#22040d", accent:"#ff6b81"}
+];
+
+const $ = id => document.getElementById(id);
+const audio = new Audio();   // one player for all songs, so phones keep allowing sound
+const secs = t => String(t).split(":").reduce((a,v) => a*60 + +v, 0);
+let i = -1, ready = false;
+
+$("bars").innerHTML = STORIES.map(() => "<i><b></b></i>").join("");
+const fills = document.querySelectorAll("#bars b");
+
+function setPaused(p){
+  $("pause").textContent = p ? "Play" : "Pause";
+}
+function play(){
+  audio.play().then(() => setPaused(false)).catch(e => { if (e.name !== "AbortError") setPaused(true); });
+}
+// reads the cover picture stored inside an mp3 (works once the page is hosted)
+const art = [];
+function coverFrom(b){
+  if (String.fromCharCode(...b.slice(0,3)) !== "ID3" || b[3] < 3) return;
+  const num = (p, k) => (b[p] << 3*k) | (b[p+1] << 2*k) | (b[p+2] << k) | b[p+3];
+  const end = Math.min(b.length, 10 + num(6, 7));
+  let p = 10 + (b[5] & 64 ? (b[3] === 4 ? num(10, 7) : num(10, 8) + 4) : 0);
+  while (p + 10 < end && b[p]) {
+    const id = String.fromCharCode(...b.slice(p, p+4)), size = num(p+4, b[3] === 4 ? 7 : 8);
+    if (id === "APIC") {
+      const f = b.slice(p+10, p+10+size), enc = f[0];
+      let q = f.indexOf(0, 1);
+      const type = new TextDecoder().decode(f.slice(1, q)) || "image/jpeg";
+      q += 2;                                            // skip picture type
+      if (enc === 1 || enc === 2) { while (q < f.length && (f[q] || f[q+1])) q += 2; q += 2; }
+      else q = f.indexOf(0, q) + 1;
+      return new Blob([f.slice(q)], {type});
+    }
+    p += 10 + size;
+  }
+}
+function paint(){
+  const s = STORIES[i];
+  const layers = [art[i], s.cover].filter(Boolean).map(u => `url("${u}")`);
+  layers.push(`linear-gradient(160deg, ${s.accent}, ${s.bg})`);
+  $("cover").style.backgroundImage = $("bg").style.backgroundImage = layers.join(",");
+}
+STORIES.forEach(async (s, k) => {
+  try {
+    const get = async n => new Uint8Array(await (await fetch(s.file, {headers:{Range:"bytes=0-" + (n-1)}})).arrayBuffer());
+    const head = await get(10);
+    const length = 10 + ((head[6] << 21) | (head[7] << 14) | (head[8] << 7) | head[9]);
+    const pic = coverFrom(await get(length));
+    if (pic) { art[k] = URL.createObjectURL(pic); if (i === k) paint(); }
+  } catch (e) {}                                          // falls back to cover photo file
+});
+function show(n){
+  if (n >= STORIES.length) return finish();
+  i = Math.max(0, n);
+  const s = STORIES[i];
+  ready = false;
+  $("title").textContent = s.title;
+  $("phone").style.setProperty("--ac", s.accent);
+  $("rank").textContent = `Memory ${i + 1} of ${STORIES.length}`;
+  $("rank").style.display = "block";
+  $("msg").textContent = s.message;
+  $("song").textContent = "♪ " + s.song;
+  $("go").style.display = "none";
+  $("ctrl").style.display = "flex";
+  paint();
+  $("cover").style.display = "block";
+  $("phone").className = "playing";
+  audio.muted = false;
+  document.body.classList.remove("intro", "done");
+  document.body.classList.add("playing");
+  fills.forEach((f,k) => f.style.width = k < i ? "100%" : "0");
+  audio.src = s.file;
+  play();
+}
+function finish(){
+  i = -1; ready = false;          // the last song keeps playing under the message
+  fills.forEach(f => f.style.width = "100%");
+  $("phone").className = "final together";
+  document.body.classList.remove("playing");
+  document.body.classList.add("done");
+  $("cover").style.display = $("rank").style.display = "none";
+  $("title").textContent = "You're one of the best things that ever happened to me";
+  $("msg").textContent = "I'm blessed that this year has been so kind to me.\nI hope our years ahead hold more happiness, more energy, more adventure, and a lot of us being us.";
+  $("song").textContent = "";
+  $("ctrl").style.display = "none";
+  $("go").textContent = "Play again";
+  $("go").style.display = "";
+}
+function intro(){
+  const body = document.body;
+  body.className = "reset";
+  void body.offsetWidth;                       // puts her back at the start
+  body.className = "intro";
+  $("phone").className = "";
+  $("go").style.display = "none";
+  $("title").textContent = "Our Wrapped 2026";
+  $("msg").textContent = "";
+  audio.src = STORIES[0].file; audio.muted = true; play();   // the tap unlocks sound
+  setTimeout(() => body.classList.add("walk"), 900);
+  setTimeout(() => body.classList.add("give"), 5700);
+  setTimeout(() => {                  // song starts under the Wrapped title card
+    show(0);
+    $("splash").classList.add("on");
+    setTimeout(() => $("splash").classList.remove("on"), 3500);
+  }, 8000);
+}
+audio.addEventListener("loadedmetadata", () => {
+  if (i < 0) return;
+  audio.currentTime = secs(STORIES[i].start);
+  ready = true;
+});
+audio.addEventListener("ended", () => { if (i >= 0) show(i + 1); });
+audio.addEventListener("error", () => {
+  if (i < 0) return;
+  $("msg").textContent = "Couldn't load " + STORIES[i].file + ". Check that it is in the same folder and the name matches.";
+});
+setInterval(() => {
+  if (i < 0 || !ready) return;
+  const a = secs(STORIES[i].start), b = secs(STORIES[i].end);
+  fills[i].style.width = Math.min(100, Math.max(0, (audio.currentTime - a) / (b - a) * 100)) + "%";
+  if (audio.currentTime >= b) show(i + 1);
+}, 100);
+
+$("go").onclick = intro;
+$("next").onclick = () => show(i + 1);
+$("prev").onclick = () => show(i - 1);
+$("pause").onclick = () => { if (audio.paused) play(); else { audio.pause(); setPaused(true); } };
+
+for (let n = 0; n < 70; n++) {
+  const f = document.createElement("i"), size = 2 + Math.random() * 5, time = 6 + Math.random() * 8;
+  f.style.cssText = `left:${Math.random()*100}%;width:${size}px;height:${size}px;opacity:${.35+Math.random()*.55};animation-duration:${time}s;animation-delay:-${Math.random()*time}s`;
+  $("snow").append(f);
+}
+</script>
+</body>
+</html>
