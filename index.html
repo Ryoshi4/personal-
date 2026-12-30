@@ -123,7 +123,7 @@ Turn your volume up.</p>
    file  = mp3 kept in the same folder as this page (name must match exactly)
    start = where the song begins, end = where the story moves on ("minutes:seconds", or end:"end" to play the whole song) */
 const STORIES = [
-  {file:"song1.mp3", start:"0:00", end:"1:05", title:"How our journey began", message:"Since our journey started, you've been the best thing that has happened to me this year. So let's begin with a song in the name of Mahadev.", song:"", bg:"#22040d", accent:"#ff4d6d"},
+  {file:"song1.mp3", start:"0:00", end:"1:05", title:"How our journey began", message:"This is our playlist year wrap, made of the songs we have played. Since our journey started, you've been the best thing that has happened to me this year. So let's begin with a song in the name of Mahadev. All these songs hold memories. I want you to remember every one of them, and let us cherish them together.", song:"", bg:"#22040d", accent:"#ff4d6d"},
   {file:"song2.mp3", start:"0:00", end:"1:03", title:"The first one you sent", message:"This was the first song you ever recommended to me, back in January 2026.", song:"", bg:"#22040d", accent:"#ff8fab"},
   {file:"song3.mp3", start:"0:13", end:"1:16", title:"End of February", message:"You shared this one with me around the end of February.", song:"", bg:"#22040d", accent:"#e8294f"},
   {file:"song4.mp3", start:"0:43", end:"1:36", title:"So soothing", message:"You recommended this one to me, and it is so soothing. So I'm letting it stay a little longer. Just close your eyes, listen, and know that I'm thinking of you.", song:"", bg:"#22040d", accent:"#ffc1d5"},
@@ -207,9 +207,10 @@ function show(n){
   $("msg").replaceChildren(...shortLines(s.message).map((line, k) => {   // one line at a time
     const el = document.createElement("span");
     el.textContent = line.trim();
-    el.style.animationDelay = `${0.6 + k * 3.5}s`;
+    el.style.animationDelay = `${0.6 + k * (i === 0 ? 2.3 : 3.5)}s`;
     return el;
   }));
+  $("msg").style.fontSize = $("msg").children.length > 13 ? "min(1.4rem,2.3vh)" : "";   // fit long messages
   $("song").textContent = s.song ? "♪ " + s.song : "";
   $("go").style.display = "none";
   $("ctrl").style.display = "flex";
@@ -229,6 +230,7 @@ function finish(){
   document.body.classList.add("done");
   $("rank").style.display = "none";
   $("title").textContent = "I love you, Manya";
+  $("msg").style.fontSize = "";
   $("msg").textContent = "You're one of the best things that has ever happened to me.\nI'm blessed that this year has been so kind to me.\nHere's to more happiness, more energy, more adventures, and a lot more of us being us.\nYours, always.";
   $("song").textContent = "";
   $("ctrl").style.display = "none";
